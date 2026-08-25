@@ -3305,8 +3305,6 @@ footer a:hover {
 /* Completed Hall of Fame winners */
 .hall-of-fame-team { display: inline-flex; align-items: center; gap: 7px; }
 .hall-of-fame-trophy { display: inline-block; flex: 0 0 auto; font-size: .95em; line-height: 1; filter: drop-shadow(0 2px 3px rgba(220,166,29,.22)); }
-.hall-of-fame-current-champion { border-color:rgba(214,166,46,.6); background:linear-gradient(100deg,rgba(242,194,77,.16),var(--bg-surface-secondary) 72%); box-shadow:inset 4px 0 0 var(--gold); }
-.hall-of-fame-current-champion .hall-of-fame-team { font-weight:900; }
 .hall-of-fame-future { border-style:dashed; opacity:.78; }
 .hall-of-fame-future .hall-of-fame-team,.hall-of-fame-future .hall-of-fame-winner { color:var(--text-muted); font-style:italic; }
 
@@ -3746,6 +3744,50 @@ footer { flex-wrap:wrap; }
 .matchup .matchup-team-loser .matchup-outcome-badge {
     color: var(--danger);
     background: var(--danger-soft);
+}
+
+/* Completed knockout bracket */
+.semifinal-slot.matchup-team-winner { border-color:rgba(23,114,69,.38); background:linear-gradient(135deg,var(--success-soft),var(--bg-surface) 88%); box-shadow:inset 4px 0 0 var(--success); }
+.semifinal-slot.matchup-team-loser { border-color:rgba(180,35,24,.32); background:linear-gradient(135deg,var(--danger-soft),var(--bg-surface) 88%); box-shadow:inset 4px 0 0 var(--danger); }
+.semifinal-slot.matchup-team-winner:hover { border-color:var(--success); background:var(--success-soft); }
+.semifinal-slot.matchup-team-loser:hover { border-color:var(--danger); background:var(--danger-soft); }
+.semifinal-slot .team-name { min-width:0; overflow-wrap:anywhere; }
+.semifinal-slot .team-name small { display:block; margin-top:3px; color:var(--text-muted); font-size:.67rem; }
+.semifinal-slot .matchup-outcome-badge { flex:0 0 auto; margin-left:auto; padding:4px 7px; border:1px solid currentColor; border-radius:999px; font-size:.58rem; line-height:1; letter-spacing:.04em; }
+.semifinal-slot.matchup-team-winner .matchup-outcome-badge { color:var(--success); background:var(--success-soft); }
+.semifinal-slot.matchup-team-loser .matchup-outcome-badge { color:var(--danger); background:var(--danger-soft); }
+.knockout-team-score { flex:0 0 auto; margin-left:auto; color:var(--text-primary); font-size:1.12rem; }
+.semifinal-slot .knockout-team-score + .matchup-outcome-badge { margin-left:0; }
+.knockout-result-line { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0 10px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; color:var(--text-secondary); background:var(--bg-surface-secondary); }
+.knockout-result-line span { font-size:.72rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; }
+.knockout-result-line strong { color:var(--text-primary); font-size:1.28rem; white-space:nowrap; }
+.knockout-score-grid { margin-top:14px; }
+.completed-knockout-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+.completed-knockout-grid .knockout-card { margin:0; }
+.bracket-podium { margin-top:26px; padding:clamp(18px,3vw,28px); border:1px solid rgba(214,166,46,.42); border-radius:var(--radius-md); background:linear-gradient(135deg,rgba(242,194,77,.13),var(--bg-surface)); }
+.bracket-podium h3 { margin:4px 0 18px; color:var(--text-primary); }
+.bracket-podium ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+.bracket-podium li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 10px; align-items:center; min-width:0; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg-surface); }
+.bracket-podium li > span { grid-row:1/3; font-size:1.35rem; }
+.bracket-podium small { color:var(--text-muted); font-size:.65rem; font-weight:900; letter-spacing:.07em; text-transform:uppercase; }
+.bracket-podium strong { min-width:0; color:var(--text-primary); overflow-wrap:anywhere; }
+[data-theme=dark] .semifinal-slot.matchup-team-winner,[data-theme=dark] .matchup a.matchup-team-winner { background:linear-gradient(135deg,rgba(23,114,69,.22),var(--bg-surface) 88%); }
+[data-theme=dark] .semifinal-slot.matchup-team-loser,[data-theme=dark] .matchup a.matchup-team-loser { background:linear-gradient(135deg,rgba(180,35,24,.2),var(--bg-surface) 88%); }
+@media(max-width:1100px) {
+    .semifinal-bracket { grid-template-columns:1fr; }
+    .bracket-podium ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+    .semifinal-card,.completed-knockout-grid .knockout-card { padding:18px 13px; }
+    .semifinal-slot { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:7px 9px; padding:12px 10px; }
+    .semifinal-slot .knockout-team-score { grid-column:3; grid-row:1; }
+    .semifinal-slot .matchup-outcome-badge { grid-column:2/4; margin:0; justify-self:start; }
+    .completed-knockout-grid .matchup { flex-direction:column; align-items:stretch; }
+    .completed-knockout-grid .matchup .versus { align-self:center; }
+    .completed-knockout-grid .matchup a { width:100%; }
+    .bracket-podium ol { grid-template-columns:1fr; }
+    .knockout-result-line { padding:10px 11px; }
+    .knockout-result-line strong { font-size:1.12rem; }
 }
 
 .standings-pool .standings-wins {

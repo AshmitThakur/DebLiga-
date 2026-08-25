@@ -848,9 +848,11 @@ def speaker_rankings(
     db: Session = Depends(get_db)
 ):
 
-    performances = db.query(
-        SpeakerPerformance
+    performances = db.query(SpeakerPerformance).join(
+        Debate,
+        Debate.id == SpeakerPerformance.debate_id,
     ).filter(
+        Debate.stage == "pool",
         SpeakerPerformance.is_swing.is_(False)
     ).all()
 
@@ -1053,9 +1055,15 @@ def debate_result_breakdown(db: Session, debate: Debate, fixture=None):
 
     for details in breakdown.values():
         reply_score = details["reply_score"]
+        constructive_total = sum(item["score"] for item in details["performances"])
+        details["constructive_total"] = round(constructive_total, 2)
+        details["constructive_average"] = (
+            round(constructive_total / len(details["performances"]), 2)
+            if details["performances"] else None
+        )
         if details["performances"] and reply_score is not None:
             details["total_score"] = round(
-                sum(item["score"] for item in details["performances"]) + reply_score,
+                constructive_total + reply_score,
                 2,
             )
     return breakdown
@@ -1229,6 +1237,7 @@ def schedule_page(
         context={
             "schedule": schedule,
             "semifinal_bracket": official_2026_semifinal_bracket(db),
+            "knockout_placements": official_2026_final_placements(db),
         }
     )
 
@@ -1842,6 +1851,67 @@ SEMIFINAL_DAY_2026 = "Saturday"
 SEMIFINAL_TIME_2026 = "10:00 AM onwards"
 SEMIFINAL_ROUND_NUMBERS_2026 = (13, 14)
 
+OFFICIAL_KNOCKOUT_RESULTS_2026 = (
+    {
+        "round": 13, "stage": "semifinal", "government": "Fifth Amendment",
+        "opposition": "Rhetoric Rebels", "winner": "Rhetoric Rebels",
+        "government_reply": 37.0, "opposition_reply": 37.0,
+        "speeches": (
+            ("Fifth Amendment", "Ankit", "Prime Minister", 72.0),
+            ("Fifth Amendment", "Satyam", "Deputy Prime Minister", 74.0),
+            ("Fifth Amendment", "Mohit Verma", "Government Whip", 74.0),
+            ("Rhetoric Rebels", "Naman", "Leader of Opposition", 72.5),
+            ("Rhetoric Rebels", "Ramneet", "Deputy Leader of Opposition", 74.5),
+            ("Rhetoric Rebels", "Ashmita", "Opposition Whip", 74.0),
+        ),
+    },
+    {
+        "round": 14, "stage": "semifinal", "government": "Mechanised Yappers",
+        "opposition": "Damsel Inflicting Stress", "winner": "Damsel Inflicting Stress",
+        "government_reply": 38.0, "opposition_reply": 38.0,
+        "speeches": (
+            ("Mechanised Yappers", "Bhavya", "Prime Minister", 73.0),
+            ("Mechanised Yappers", "Ketan", "Deputy Prime Minister", 72.5),
+            ("Mechanised Yappers", "Lakshit Chaudhary", "Government Whip", 74.0),
+            ("Damsel Inflicting Stress", "Rachel", "Leader of Opposition", 74.0),
+            ("Damsel Inflicting Stress", "Mudit", "Deputy Leader of Opposition", 74.5),
+            ("Damsel Inflicting Stress", "Prabhleen", "Opposition Whip", 75.0),
+        ),
+    },
+    {
+        "round": 15, "stage": "third_place", "government": "Fifth Amendment",
+        "opposition": "Mechanised Yappers", "winner": "Fifth Amendment",
+        "government_reply": 37.0, "opposition_reply": 37.0,
+        "speeches": (
+            ("Fifth Amendment", "Rahul Boligarla", "Prime Minister", 73.0),
+            ("Fifth Amendment", "Satyam", "Deputy Prime Minister", 74.0),
+            ("Fifth Amendment", "Mohit Verma", "Government Whip", 74.0),
+            ("Mechanised Yappers", "Bhavya", "Leader of Opposition", 72.5),
+            ("Mechanised Yappers", "Ketan", "Deputy Leader of Opposition", 72.5),
+            ("Mechanised Yappers", "Lakshit Chaudhary", "Opposition Whip", 74.0),
+        ),
+    },
+    {
+        "round": 16, "stage": "final", "government": "Rhetoric Rebels",
+        "opposition": "Damsel Inflicting Stress", "winner": "Rhetoric Rebels",
+        "government_reply": 38.0, "opposition_reply": 38.0,
+        "speeches": (
+            ("Rhetoric Rebels", "Naman", "Prime Minister", 73.0),
+            ("Rhetoric Rebels", "Ramneet", "Deputy Prime Minister", 75.0),
+            ("Rhetoric Rebels", "Ashmita", "Government Whip", 74.0),
+            ("Damsel Inflicting Stress", "Rachel", "Leader of Opposition", 72.5),
+            ("Damsel Inflicting Stress", "Mudit", "Deputy Leader of Opposition", 73.5),
+            ("Damsel Inflicting Stress", "Prabhleen", "Opposition Whip", 74.0),
+        ),
+    },
+)
+
+KNOCKOUT_SPEAKER_ALIASES_2026 = {
+    ("Fifth Amendment", "Rahul Boligarla"): ("Rahul Boligarla", "Rahul"),
+    ("Mechanised Yappers", "Bhavya"): ("Bhavya Issarani", "Bhavya"),
+    ("Mechanised Yappers", "Ketan"): ("Ketan Kumar", "Ketan"),
+}
+
 
 def clear_debate_result(
     db: Session,
@@ -2292,6 +2362,17 @@ def official_2026_semifinal_bracket(
             team1_id = debate.team1_id
             team2_id = debate.team2_id
 
+        result_breakdown = debate_result_breakdown(db, debate, None) if debate else {}
+        team1_result = result_breakdown.get(team1_id, {})
+        team2_result = result_breakdown.get(team2_id, {})
+        team1_total = team1_result.get("total_score")
+        team2_total = team2_result.get("total_score")
+        winner_total = None
+        loser_total = None
+        if debate and debate.winner_team_id:
+            winner_total = team1_total if debate.winner_team_id == team1_id else team2_total
+            loser_total = team2_total if debate.winner_team_id == team1_id else team1_total
+
         bracket.append({
             "number": index,
             "label": f"Semifinal {index}",
@@ -2306,6 +2387,14 @@ def official_2026_semifinal_bracket(
             "team2_placeholder": team2_placeholder,
             "winner": teams.get(debate.winner_team_id) if debate and debate.winner_team_id else None,
             "status": "Completed" if debate and debate.winner_team_id else "Pending",
+            "team1_side": "Government" if team1_result else None,
+            "team2_side": "Opposition" if team2_result else None,
+            "team1_total": team1_total,
+            "team2_total": team2_total,
+            "team1_result": team1_result,
+            "team2_result": team2_result,
+            "winner_total": winner_total,
+            "loser_total": loser_total,
         })
 
     return bracket
@@ -2382,9 +2471,118 @@ def sync_official_2026_semifinals(
     return semifinals
 
 
+def sync_official_2026_knockout_results(db: Session):
+    """Persist the official knockout record while preserving all pool-stage data."""
+    sync_official_2026_semifinals(db)
+    teams = {team.name: team for team in db.query(Team).all()}
+    rounds = {round_obj.number: round_obj for round_obj in db.query(Round).all()}
+
+    for result in OFFICIAL_KNOCKOUT_RESULTS_2026:
+        round_obj = rounds.get(result["round"])
+        if not round_obj:
+            round_obj = get_or_create_round(db, result["round"])
+            rounds[result["round"]] = round_obj
+
+        debate = db.query(Debate).filter(Debate.round_id == round_obj.id).first()
+        if not debate and result["stage"] in {"final", "third_place"}:
+            debate = db.query(Debate).filter(Debate.stage == result["stage"]).order_by(Debate.id).first()
+        if not debate:
+            debate = Debate(
+                round_id=round_obj.id,
+                team1_id=teams[result["government"]].id,
+                team2_id=teams[result["opposition"]].id,
+                room=None,
+                stage=result["stage"],
+            )
+            db.add(debate)
+            db.flush()
+
+        government = teams[result["government"]]
+        opposition = teams[result["opposition"]]
+        debate.round_id = round_obj.id
+        debate.stage = result["stage"]
+        debate.team1_id = government.id
+        debate.team2_id = opposition.id
+        debate.winner_team_id = teams[result["winner"]].id
+        debate.government_reply_score = result["government_reply"]
+        debate.opposition_reply_score = result["opposition_reply"]
+
+        existing = db.query(SpeakerPerformance).filter(
+            SpeakerPerformance.debate_id == debate.id
+        ).order_by(SpeakerPerformance.id).all()
+        existing_by_key = {}
+        for performance in existing:
+            key = (performance.speaker_id, performance.role)
+            if key in existing_by_key:
+                db.delete(performance)
+            else:
+                existing_by_key[key] = performance
+
+        retained_ids = set()
+        for team_name, published_name, role, score in result["speeches"]:
+            candidates = KNOCKOUT_SPEAKER_ALIASES_2026.get(
+                (team_name, published_name), (published_name,)
+            )
+            speaker = db.query(Speaker).filter(
+                Speaker.team_id == teams[team_name].id,
+                Speaker.name.in_(candidates),
+            ).first()
+            if not speaker:
+                raise RuntimeError(
+                    f"Official knockout speaker not found: {team_name} / {published_name}"
+                )
+
+            key = (speaker.id, role)
+            performance = existing_by_key.get(key)
+            if not performance:
+                performance = SpeakerPerformance(
+                    debate_id=debate.id,
+                    speaker_id=speaker.id,
+                    role=role,
+                    score=score,
+                    is_swing=False,
+                )
+                db.add(performance)
+                db.flush()
+            performance.score = score
+            performance.is_swing = False
+            retained_ids.add(performance.id)
+
+        for performance in existing:
+            if performance.id not in retained_ids:
+                db.delete(performance)
+
+    # Remove only accidental duplicate knockout stages, never pool fixtures.
+    for stage in ("final", "third_place"):
+        stage_debates = db.query(Debate).filter(Debate.stage == stage).order_by(Debate.id).all()
+        for duplicate in stage_debates[1:]:
+            clear_debate_result(db, duplicate)
+            db.delete(duplicate)
+
+    db.flush()
+
+
+def official_2026_final_placements(db: Session):
+    """Derive the final four placements from completed knockout records."""
+    teams = {team.id: team for team in db.query(Team).all()}
+    final = db.query(Debate).filter(Debate.stage == "final").first()
+    third = db.query(Debate).filter(Debate.stage == "third_place").first()
+    if not final or not third or not final.winner_team_id or not third.winner_team_id:
+        return []
+
+    final_loser_id = final.team2_id if final.winner_team_id == final.team1_id else final.team1_id
+    third_loser_id = third.team2_id if third.winner_team_id == third.team1_id else third.team1_id
+    return (
+        {"place": "Champions", "medal": "🏆", "team": teams[final.winner_team_id]},
+        {"place": "Runners-up", "medal": "🥈", "team": teams[final_loser_id]},
+        {"place": "Third Place", "medal": "🥉", "team": teams[third.winner_team_id]},
+        {"place": "Fourth Place", "medal": "4", "team": teams[third_loser_id]},
+    )
+
+
 # Keep Railway's persistent SQLite database reconciled on every deployment.
 with SessionLocal() as knockout_sync_db:
-    sync_official_2026_semifinals(knockout_sync_db)
+    sync_official_2026_knockout_results(knockout_sync_db)
     knockout_sync_db.commit()
 
 

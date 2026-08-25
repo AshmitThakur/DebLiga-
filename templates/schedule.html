@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Schedule | LADC Debate League 2026</title>
-    <link rel="stylesheet" href="/static/style.css?v=24">
+    <link rel="stylesheet" href="/static/style.css?v=25">
 </head>
 <body class="schedule-page">
     <nav>
@@ -24,8 +24,8 @@
     <main>
         <header class="page-header">
             <p class="section-label">Debate League 2026</p>
-            <h1>Debate Schedule</h1>
-            <p>Group stage and semifinals · Monday, 17 August 2026 to Saturday, 22 August 2026</p>
+            <h1>Completed Tournament Archive</h1>
+            <p>Group stage and knockout results &middot; Debate League 2026 complete</p>
         </header>
 
         <section class="group-stage-rules" aria-labelledby="participation-rule-title">
@@ -137,18 +137,44 @@
                             </div>
                             <div class="semifinal-matchup">
                                 {% if semifinal.team1 %}
-                                    <a class="team-name-lock semifinal-slot{% if semifinal.winner %} {{ 'matchup-team-winner' if semifinal.winner.id == semifinal.team1.id else 'matchup-team-loser' }}{% endif %}" href="/teams/{{ semifinal.team1.id }}">{% if team_emoji(semifinal.team1.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.team1.name) }}</span>{% endif %}<span class="team-name">{{ semifinal.team1.name }}</span></a>
+                                    <a class="team-name-lock semifinal-slot{% if semifinal.winner %} {{ 'matchup-team-winner' if semifinal.winner.id == semifinal.team1.id else 'matchup-team-loser' }}{% endif %}" href="/teams/{{ semifinal.team1.id }}">
+                                        {% if team_emoji(semifinal.team1.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.team1.name) }}</span>{% endif %}
+                                        <span class="team-name">{{ semifinal.team1.name }} <small>({{ semifinal.team1_side }})</small></span>
+                                        {% if semifinal.team1_total is not none %}<strong class="knockout-team-score">{{ "%g"|format(semifinal.team1_total) }}</strong>{% endif %}
+                                        {% if semifinal.winner %}<span class="matchup-outcome-badge">{{ "Won → Final" if semifinal.winner.id == semifinal.team1.id else "Lost → Third Place" }}</span>{% endif %}
+                                    </a>
                                 {% else %}
                                     <div class="team-name-lock semifinal-slot semifinal-slot-tbd"><span class="tbd-mark" aria-hidden="true">?</span><span class="team-name">{{ semifinal.team1_placeholder }}</span></div>
                                 {% endif %}
                                 <span class="versus">vs</span>
                                 {% if semifinal.team2 %}
-                                    <a class="team-name-lock semifinal-slot{% if semifinal.winner %} {{ 'matchup-team-winner' if semifinal.winner.id == semifinal.team2.id else 'matchup-team-loser' }}{% endif %}" href="/teams/{{ semifinal.team2.id }}">{% if team_emoji(semifinal.team2.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.team2.name) }}</span>{% endif %}<span class="team-name">{{ semifinal.team2.name }}</span></a>
+                                    <a class="team-name-lock semifinal-slot{% if semifinal.winner %} {{ 'matchup-team-winner' if semifinal.winner.id == semifinal.team2.id else 'matchup-team-loser' }}{% endif %}" href="/teams/{{ semifinal.team2.id }}">
+                                        {% if team_emoji(semifinal.team2.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.team2.name) }}</span>{% endif %}
+                                        <span class="team-name">{{ semifinal.team2.name }} <small>({{ semifinal.team2_side }})</small></span>
+                                        {% if semifinal.team2_total is not none %}<strong class="knockout-team-score">{{ "%g"|format(semifinal.team2_total) }}</strong>{% endif %}
+                                        {% if semifinal.winner %}<span class="matchup-outcome-badge">{{ "Won → Final" if semifinal.winner.id == semifinal.team2.id else "Lost → Third Place" }}</span>{% endif %}
+                                    </a>
                                 {% else %}
                                     <div class="team-name-lock semifinal-slot semifinal-slot-tbd"><span class="tbd-mark" aria-hidden="true">?</span><span class="team-name">{{ semifinal.team2_placeholder }}</span></div>
                                 {% endif %}
                             </div>
-                            {% if semifinal.winner %}<p>Winner: <strong class="team-name-lock">{% if team_emoji(semifinal.winner.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.winner.name) }}</span>{% endif %}<span class="team-name">{{ semifinal.winner.name }}</span></strong></p>{% endif %}
+                            {% if semifinal.winner %}
+                                <div class="knockout-result-line"><span>Final score</span><strong>{{ "%g"|format(semifinal.winner_total) }} &ndash; {{ "%g"|format(semifinal.loser_total) }}</strong></div>
+                                <p>Winner: <strong class="team-name-lock">{% if team_emoji(semifinal.winner.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(semifinal.winner.name) }}</span>{% endif %}<span class="team-name">{{ semifinal.winner.name }}</span></strong></p>
+                                <div class="debate-score-grid knockout-score-grid" aria-label="{{ semifinal.label }} detailed scores">
+                                    {% for result_team, result_data, side in [(semifinal.team1, semifinal.team1_result, semifinal.team1_side), (semifinal.team2, semifinal.team2_result, semifinal.team2_side)] %}
+                                    <section class="debate-score-side">
+                                        <h4>{{ result_team.name }} <small>{{ side }}</small></h4>
+                                        <dl>
+                                            {% for performance in result_data.performances %}<div><dt>{{ performance.role }} <small>({{ performance.speaker_name }})</small></dt><dd>{{ "%g"|format(performance.score) }}</dd></div>{% endfor %}
+                                            <div><dt>Constructive average</dt><dd>{{ "%.2f"|format(result_data.constructive_average) }}</dd></div>
+                                            <div class="reply-score"><dt>Reply</dt><dd>{{ "%g"|format(result_data.reply_score) }}</dd></div>
+                                            <div class="total-score"><dt>Final total</dt><dd>{{ "%g"|format(result_data.total_score) }}</dd></div>
+                                        </dl>
+                                    </section>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </article>
                     {% endfor %}
                 </div>
@@ -161,19 +187,60 @@
             {% for debate in schedule %}{% if debate.stage in ["third_place", "final"] %}{% set later_knockouts.value = true %}{% endif %}{% endfor %}
             {% if later_knockouts.value %}
                 <section class="schedule-section knockout-section">
-                    <h2>Finals</h2>
+                    <div class="knockout-heading">
+                        <div><p class="section-label">Completed bracket</p><h2>Finals &amp; Placements</h2></div>
+                        <p><strong>Debate League 2026</strong><span>Tournament complete</span></p>
+                    </div>
+                    <div class="completed-knockout-grid">
                     {% for debate in schedule %}
                         {% if debate.stage in ["third_place", "final"] %}
                             <article class="debate-card knockout-card">
-                                <div class="debate-meta"><strong>{{ debate.stage_name }}</strong>{% if debate.room %}<span>Room: {{ debate.room }}</span>{% endif %}<span>Status: {{ debate.status }}</span></div>
+                                <div class="debate-meta"><strong class="debate-badge">{{ "Grand Finale" if debate.stage == "final" else debate.stage_name }}</strong>{% if debate.room %}<span>Room: {{ debate.room }}</span>{% endif %}<span class="status-badge">Status: {{ debate.status }}</span></div>
                                 <div class="matchup">
-                                    <a class="team-name-lock matchup-team" href="/teams/{{ debate.team1.id }}">{% if team_emoji(debate.team1.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.team1.name) }}</span>{% endif %}<span class="team-name">{{ debate.team1.name }}</span></a>
+                                    <a class="team-name-lock matchup-team {{ 'matchup-team-winner' if debate.winner.id == debate.team1.id else 'matchup-team-loser' }}" href="/teams/{{ debate.team1.id }}">
+                                        {% if team_emoji(debate.team1.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.team1.name) }}</span>{% endif %}
+                                        <span class="team-name">{{ debate.team1.name }}{% if debate.team1_side %} <small>({{ debate.team1_side }})</small>{% endif %}</span>
+                                        <strong class="knockout-team-score">{{ "%g"|format(debate.team1_result.total_score) }}</strong>
+                                        <span class="matchup-outcome-badge">{% if debate.winner.id == debate.team1.id %}{{ "Champions" if debate.stage == "final" else "Third Place" }}{% else %}{{ "Runners-up" if debate.stage == "final" else "Fourth Place" }}{% endif %}</span>
+                                    </a>
                                     <span class="versus">vs</span>
-                                    <a class="team-name-lock matchup-team" href="/teams/{{ debate.team2.id }}">{% if team_emoji(debate.team2.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.team2.name) }}</span>{% endif %}<span class="team-name">{{ debate.team2.name }}</span></a>
+                                    <a class="team-name-lock matchup-team {{ 'matchup-team-winner' if debate.winner.id == debate.team2.id else 'matchup-team-loser' }}" href="/teams/{{ debate.team2.id }}">
+                                        {% if team_emoji(debate.team2.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.team2.name) }}</span>{% endif %}
+                                        <span class="team-name">{{ debate.team2.name }}{% if debate.team2_side %} <small>({{ debate.team2_side }})</small>{% endif %}</span>
+                                        <strong class="knockout-team-score">{{ "%g"|format(debate.team2_result.total_score) }}</strong>
+                                        <span class="matchup-outcome-badge">{% if debate.winner.id == debate.team2.id %}{{ "Champions" if debate.stage == "final" else "Third Place" }}{% else %}{{ "Runners-up" if debate.stage == "final" else "Fourth Place" }}{% endif %}</span>
+                                    </a>
+                                </div>
+                                <div class="knockout-result-line"><span>Final score</span><strong>{% if debate.winner.id == debate.team1.id %}{{ "%g"|format(debate.team1_result.total_score) }} &ndash; {{ "%g"|format(debate.team2_result.total_score) }}{% else %}{{ "%g"|format(debate.team2_result.total_score) }} &ndash; {{ "%g"|format(debate.team1_result.total_score) }}{% endif %}</strong></div>
+                                <p>Winner: <strong class="team-name-lock">{% if team_emoji(debate.winner.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.winner.name) }}</span>{% endif %}<span class="team-name">{{ debate.winner.name }}</span></strong></p>
+                                <div class="debate-score-grid knockout-score-grid" aria-label="{{ debate.stage_name }} detailed scores">
+                                    {% for result_team, result_data, side in [(debate.team1, debate.team1_result, debate.team1_side), (debate.team2, debate.team2_result, debate.team2_side)] %}
+                                    <section class="debate-score-side">
+                                        <h4>{{ result_team.name }} <small>{{ side }}</small></h4>
+                                        <dl>
+                                            {% for performance in result_data.performances %}<div><dt>{{ performance.role }} <small>({{ performance.speaker_name }})</small></dt><dd>{{ "%g"|format(performance.score) }}</dd></div>{% endfor %}
+                                            <div><dt>Constructive average</dt><dd>{{ "%.2f"|format(result_data.constructive_average) }}</dd></div>
+                                            <div class="reply-score"><dt>Reply</dt><dd>{{ "%g"|format(result_data.reply_score) }}</dd></div>
+                                            <div class="total-score"><dt>Final total</dt><dd>{{ "%g"|format(result_data.total_score) }}</dd></div>
+                                        </dl>
+                                    </section>
+                                    {% endfor %}
                                 </div>
                             </article>
                         {% endif %}
                     {% endfor %}
+                    </div>
+
+                    {% if knockout_placements %}
+                    <section class="bracket-podium" aria-labelledby="bracket-podium-title">
+                        <div><p class="section-label">Final Tournament Placements</p><h3 id="bracket-podium-title">The 2026 podium</h3></div>
+                        <ol>
+                            {% for placement in knockout_placements %}
+                            <li><span aria-hidden="true">{{ placement.medal }}</span><small>{{ placement.place }}</small><strong>{% if team_emoji(placement.team.name) %}<span aria-hidden="true">{{ team_emoji(placement.team.name) }}</span>{% endif %} {{ placement.team.name }}</strong></li>
+                            {% endfor %}
+                        </ol>
+                    </section>
+                    {% endif %}
                 </section>
             {% endif %}
         {% endif %}

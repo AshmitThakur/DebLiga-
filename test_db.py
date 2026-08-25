@@ -32,6 +32,7 @@ from main import (
     calculate_pool_standings,
     debate_team_averages,
     get_debate_result,
+    official_2026_final_placements,
     official_2026_semifinal_bracket,
     rankings_page,
     schedule_page,
@@ -40,6 +41,7 @@ from main import (
     speaker_detail_page,
     standings,
     standings_page,
+    sync_official_2026_knockout_results,
     sync_official_2026_semifinals,
     team_detail_page,
 )
@@ -1492,6 +1494,78 @@ class OfficialTournamentDataTests(unittest.TestCase):
         ).all()
         self.assertEqual(len(performances), 4)
         self.assertEqual({performance.score for performance in performances}, {72.5, 73.5, 74, 77})
+
+    def test_official_knockout_sync_is_complete_idempotent_and_isolated(self):
+        pool_standings_before = standings(db=self.db)
+        rankings_before = speaker_rankings(db=self.db)
+        pool_rows_before = [
+            (
+                performance.id, performance.debate_id, performance.speaker_id,
+                performance.role, performance.score, performance.is_swing,
+            )
+            for performance in self.db.query(SpeakerPerformance).join(Debate).filter(
+                Debate.stage == "pool"
+            ).order_by(SpeakerPerformance.id)
+        ]
+
+        sync_official_2026_knockout_results(self.db)
+        self.db.flush()
+        first_ids = [
+            debate.id for debate in self.db.query(Debate).filter(
+                Debate.stage != "pool"
+            ).order_by(Debate.id)
+        ]
+        sync_official_2026_knockout_results(self.db)
+        self.db.flush()
+        second_ids = [
+            debate.id for debate in self.db.query(Debate).filter(
+                Debate.stage != "pool"
+            ).order_by(Debate.id)
+        ]
+
+        self.assertEqual(first_ids, second_ids)
+        self.assertEqual(
+            Counter(debate.stage for debate in self.db.query(Debate).filter(Debate.stage != "pool")),
+            {"semifinal": 2, "third_place": 1, "final": 1},
+        )
+        teams = {team.id: team.name for team in self.db.query(Team)}
+        rounds = {round_obj.id: round_obj.number for round_obj in self.db.query(Round)}
+        expected = {
+            13: ("Rhetoric Rebels", 257.0, 258.0),
+            14: ("Damsel Inflicting Stress", 257.5, 261.5),
+            15: ("Fifth Amendment", 258.0, 256.0),
+            16: ("Rhetoric Rebels", 260.0, 258.0),
+        }
+        for debate in self.db.query(Debate).filter(Debate.stage != "pool"):
+            result = get_debate_result(debate.id, db=self.db)
+            totals = result["team_total_scores"]
+            self.assertEqual(teams[debate.winner_team_id], expected[rounds[debate.round_id]][0])
+            self.assertEqual(
+                (totals[str(debate.team1_id)], totals[str(debate.team2_id)]),
+                expected[rounds[debate.round_id]][1:],
+            )
+
+        self.assertEqual(standings(db=self.db), pool_standings_before)
+        self.assertEqual(speaker_rankings(db=self.db), rankings_before)
+        pool_rows_after = [
+            (
+                performance.id, performance.debate_id, performance.speaker_id,
+                performance.role, performance.score, performance.is_swing,
+            )
+            for performance in self.db.query(SpeakerPerformance).join(Debate).filter(
+                Debate.stage == "pool"
+            ).order_by(SpeakerPerformance.id)
+        ]
+        self.assertEqual(pool_rows_after, pool_rows_before)
+        self.assertEqual(self.db.query(Team).filter(Team.name == "Damsel Inflicting Stress").count(), 1)
+
+        bracket = official_2026_semifinal_bracket(self.db)
+        self.assertEqual([item["status"] for item in bracket], ["Completed", "Completed"])
+        self.assertEqual([item["winner_total"] for item in bracket], [258.0, 261.5])
+        self.assertEqual(
+            [item["team"].name for item in official_2026_final_placements(self.db)],
+            ["Rhetoric Rebels", "Damsel Inflicting Stress", "Fifth Amendment", "Mechanised Yappers"],
+        )
 
 
 if __name__ == "__main__":

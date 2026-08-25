@@ -235,7 +235,7 @@
                         <span>Team Leader</span>
                     </div>
                     {% for item in hall_of_fame %}
-                    <div class="hall-of-fame-item{% if item.champion %} hall-of-fame-current-champion{% endif %}{% if item.future %} hall-of-fame-future{% endif %}">
+                    <div class="hall-of-fame-item{% if item.future %} hall-of-fame-future{% endif %}">
                         <span class="hall-of-fame-year">{{ item.year }}</span>
                         <span class="hall-of-fame-team">{% if not item.future %}<span class="hall-of-fame-trophy" aria-hidden="true">🏆</span>{% endif %}{{ item.team }}</span>
                         <span class="hall-of-fame-winner">{{ item.winner }}</span>
