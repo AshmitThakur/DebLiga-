@@ -1497,7 +1497,10 @@ class OfficialTournamentDataTests(unittest.TestCase):
 
     def test_official_knockout_sync_is_complete_idempotent_and_isolated(self):
         pool_standings_before = standings(db=self.db)
-        rankings_before = speaker_rankings(db=self.db)
+        rankings_before = {
+            row["speaker_name"]: row
+            for row in speaker_rankings(db=self.db)
+        }
         pool_rows_before = [
             (
                 performance.id, performance.debate_id, performance.speaker_id,
@@ -1546,7 +1549,53 @@ class OfficialTournamentDataTests(unittest.TestCase):
             )
 
         self.assertEqual(standings(db=self.db), pool_standings_before)
-        self.assertEqual(speaker_rankings(db=self.db), rankings_before)
+        rankings_after = {
+            row["speaker_name"]: row
+            for row in speaker_rankings(db=self.db)
+        }
+        knockout_additions = {
+            "Ankit": (1, 72.0),
+            "Satyam": (2, 148.0),
+            "Mohit Verma": (2, 148.0),
+            "Naman": (2, 145.5),
+            "Ramneet": (2, 149.5),
+            "Ashmita": (2, 148.0),
+            "Bhavya Issarani": (2, 145.5),
+            "Ketan Kumar": (2, 145.0),
+            "Lakshit Chaudhary": (2, 148.0),
+            "Rachel": (2, 146.5),
+            "Mudit": (2, 148.0),
+            "Prabhleen": (2, 149.0),
+            "Rahul": (1, 73.0),
+        }
+        for speaker_name, (speech_delta, score_delta) in knockout_additions.items():
+            before = rankings_before[speaker_name]
+            after = rankings_after[speaker_name]
+            expected_speeches = before["debates"] + speech_delta
+            expected_total = before["total_score"] + score_delta
+            self.assertEqual(after["debates"], expected_speeches)
+            self.assertEqual(after["total_score"], expected_total)
+            self.assertEqual(after["average_score"], round(expected_total / expected_speeches, 2))
+        self.assertEqual(rankings_after["Mohit Verma"]["total_score"], 293.5)
+        prabhleen_history = speaker_detail_page(
+            rankings_after["Prabhleen"]["speaker_id"],
+            Request({
+                "type": "http",
+                "method": "GET",
+                "path": "/speakers/prabhleen",
+                "raw_path": b"/speakers/prabhleen",
+                "query_string": b"",
+                "headers": [],
+                "client": ("test", 50000),
+                "server": ("test", 80),
+                "scheme": "http",
+                "root_path": "",
+            }),
+            db=self.db,
+        ).body.decode()
+        self.assertIn("Semifinal", prabhleen_history)
+        self.assertIn("Final", prabhleen_history)
+        self.assertIn("75", prabhleen_history)
         pool_rows_after = [
             (
                 performance.id, performance.debate_id, performance.speaker_id,

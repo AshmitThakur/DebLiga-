@@ -25,8 +25,8 @@
 
     <main>
         <header class="page-header">
-            <h1>Speaker Rankings</h1>
-            <p>Individual speaker scores and averages.</p>
+            <h1>Speaker Rankings &mdash; Debate League 2026</h1>
+            <p>Individual scores across the complete tournament, from the pool stage through the Grand Finale.</p>
         </header>
 
         <div class="table-wrap">
@@ -45,7 +45,7 @@
                 <tbody class="ranking-rows">
                     {% for speaker in rankings %}
                         <tr>
-                            <td data-label="Rank"><span class="rank-badge">#{{ loop.index }}</span></td>
+                            <td data-label="Rank"><span class="rank-badge">#{{ speaker.rank }}</span></td>
                             <td data-label="Speaker">
                                 <a href="/speakers/{{ speaker.speaker_id }}">
                                     {{ speaker.speaker_name }}
@@ -58,7 +58,7 @@
                                         <span class="team-name">{{ teams[speaker.team_id].name }}</span>
                                     </a>
                                 {% else %}
-                                    —
+                                    &mdash;
                                 {% endif %}
                             </td>
                             <td data-label="Speeches">{{ speaker.debates }}</td>

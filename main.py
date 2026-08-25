@@ -848,11 +848,7 @@ def speaker_rankings(
     db: Session = Depends(get_db)
 ):
 
-    performances = db.query(SpeakerPerformance).join(
-        Debate,
-        Debate.id == SpeakerPerformance.debate_id,
-    ).filter(
-        Debate.stage == "pool",
+    performances = db.query(SpeakerPerformance).filter(
         SpeakerPerformance.is_swing.is_(False)
     ).all()
 
@@ -912,6 +908,9 @@ def speaker_rankings(
         speaker["average_score"],
         reverse=True
     )
+
+    for rank, speaker in enumerate(rankings, start=1):
+        speaker["rank"] = rank
 
     return rankings
 
