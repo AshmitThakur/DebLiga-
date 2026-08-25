@@ -1859,7 +1859,7 @@ OFFICIAL_KNOCKOUT_RESULTS_2026 = (
             ("Fifth Amendment", "Ankit", "Prime Minister", 72.0),
             ("Fifth Amendment", "Satyam", "Deputy Prime Minister", 74.0),
             ("Fifth Amendment", "Mohit Verma", "Government Whip", 74.0),
-            ("Rhetoric Rebels", "Naman", "Leader of Opposition", 72.5),
+            ("Rhetoric Rebels", "Prachi", "Leader of Opposition", 72.5),
             ("Rhetoric Rebels", "Ramneet", "Deputy Leader of Opposition", 74.5),
             ("Rhetoric Rebels", "Ashmita", "Opposition Whip", 74.0),
         ),
