@@ -1597,6 +1597,32 @@ class OfficialTournamentDataTests(unittest.TestCase):
         self.assertIn("Semifinal", prabhleen_history)
         self.assertIn("Final", prabhleen_history)
         self.assertIn("75", prabhleen_history)
+
+        government_roles = {"Prime Minister", "Deputy Prime Minister", "Government Whip"}
+        opposition_roles = {"Leader of Opposition", "Deputy Leader of Opposition", "Opposition Whip"}
+        knockout_stages = set()
+        for speaker_name in ("Prachi", "Prabhleen", "Lakshit Chaudhary", "Rahul"):
+            response = speaker_detail_page(
+                rankings_after[speaker_name]["speaker_id"],
+                Request({
+                    "type": "http", "method": "GET", "path": "/speakers/history-test",
+                    "raw_path": b"/speakers/history-test", "query_string": b"", "headers": [],
+                    "client": ("test", 50000), "server": ("test", 80),
+                    "scheme": "http", "root_path": "",
+                }),
+                db=self.db,
+            )
+            for item in response.context["history"]:
+                if item["debate"].stage == "pool":
+                    continue
+                knockout_stages.add(item["debate"].stage)
+                expected_side = (
+                    "Government" if item["role"] in government_roles else "Opposition"
+                )
+                self.assertIn(item["role"], government_roles | opposition_roles)
+                self.assertEqual(item["side"], expected_side)
+        self.assertEqual(knockout_stages, {"semifinal", "third_place", "final"})
+
         pool_rows_after = [
             (
                 performance.id, performance.debate_id, performance.speaker_id,

@@ -1577,6 +1577,11 @@ def speaker_detail_page(
             if debate.stage == "pool" and opponent
             else None
         )
+        side_ids = debate_side_team_ids(db, debate, fixture)
+        side = next(
+            (side_name for side_name, team_id in side_ids.items() if team_id == team.id),
+            None,
+        )
 
         if debate.winner_team_id is None:
             result = "Pending"
@@ -1593,7 +1598,7 @@ def speaker_detail_page(
             "score": performance.score,
             "debate": debate,
             "opponent": opponent,
-            "side": fixture.get("team1_side") if fixture else None,
+            "side": side,
             "result": result
         })
 
