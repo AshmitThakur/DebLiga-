@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import date
 
 from fastapi import Body, Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -1182,7 +1183,7 @@ def schedule_page(
         fixture = (
             fixture_details(team1.name, team2.name)
             if debate.stage == "pool" and team1 and team2
-            else None
+            else knockout_fixture_details(debate, round_obj)
         )
         team_averages = debate_team_averages(db, debate)
         result_breakdown = debate_result_breakdown(db, debate, fixture)
@@ -1421,7 +1422,7 @@ def team_detail_page(
         fixture = (
             fixture_details(team.name, opponent.name)
             if debate.stage == "pool" and opponent
-            else None
+            else knockout_fixture_details(debate, round_obj)
         )
         result_breakdown = debate_result_breakdown(db, debate, fixture)
         side_ids = debate_side_team_ids(db, debate, fixture)
@@ -1435,11 +1436,12 @@ def team_detail_page(
             "debate": debate,
             "round": round_obj,
             "opponent": opponent,
-            "stage_name": (
-                "Group Stage"
-                if debate.stage == "pool"
-                else debate.stage.replace("_", " ").title()
-            ),
+            "stage_name": {
+                "pool": "Group Stage",
+                "semifinal": "Semifinal",
+                "third_place": "Third Place Match",
+                "final": "Grand Final",
+            }.get(debate.stage, debate.stage.replace("_", " ").title()),
             "fixture": fixture,
             "side": next(
                 (side for side, side_team_id in side_ids.items() if side_team_id == team.id),
@@ -1575,7 +1577,7 @@ def speaker_detail_page(
         fixture = (
             fixture_details(team.name, opponent.name)
             if debate.stage == "pool" and opponent
-            else None
+            else knockout_fixture_details(debate, round_obj)
         )
         side_ids = debate_side_team_ids(db, debate, fixture)
         side = next(
@@ -1852,13 +1854,14 @@ ALLOWED_STAGES = {
 SEMIFINAL_DATE_2026 = "2026-08-22"
 SEMIFINAL_DATE_LABEL_2026 = "22 August 2026"
 SEMIFINAL_DAY_2026 = "Saturday"
-SEMIFINAL_TIME_2026 = "10:00 AM onwards"
+SEMIFINAL_TIME_2026 = "10:00 AM"
 SEMIFINAL_ROUND_NUMBERS_2026 = (13, 14)
 
 OFFICIAL_KNOCKOUT_RESULTS_2026 = (
     {
         "round": 13, "stage": "semifinal", "government": "Fifth Amendment",
         "opposition": "Rhetoric Rebels", "winner": "Rhetoric Rebels",
+        "date": date(2026, 8, 22), "time_label": "10:00 AM", "time_sort": "10:00",
         "government_reply": 37.0, "opposition_reply": 37.0,
         "speeches": (
             ("Fifth Amendment", "Ankit", "Prime Minister", 72.0),
@@ -1872,6 +1875,7 @@ OFFICIAL_KNOCKOUT_RESULTS_2026 = (
     {
         "round": 14, "stage": "semifinal", "government": "Mechanised Yappers",
         "opposition": "Damsel Inflicting Stress", "winner": "Damsel Inflicting Stress",
+        "date": date(2026, 8, 22), "time_label": "10:00 AM", "time_sort": "10:00",
         "government_reply": 38.0, "opposition_reply": 38.0,
         "speeches": (
             ("Mechanised Yappers", "Bhavya", "Prime Minister", 73.0),
@@ -1885,6 +1889,7 @@ OFFICIAL_KNOCKOUT_RESULTS_2026 = (
     {
         "round": 15, "stage": "third_place", "government": "Fifth Amendment",
         "opposition": "Mechanised Yappers", "winner": "Fifth Amendment",
+        "date": date(2026, 8, 22), "time_label": "2:00 PM", "time_sort": "14:00",
         "government_reply": 37.0, "opposition_reply": 37.0,
         "speeches": (
             ("Fifth Amendment", "Rahul Boligarla", "Prime Minister", 73.0),
@@ -1898,6 +1903,7 @@ OFFICIAL_KNOCKOUT_RESULTS_2026 = (
     {
         "round": 16, "stage": "final", "government": "Rhetoric Rebels",
         "opposition": "Damsel Inflicting Stress", "winner": "Rhetoric Rebels",
+        "date": date(2026, 8, 22), "time_label": "3:30 PM", "time_sort": "15:30",
         "government_reply": 38.0, "opposition_reply": 38.0,
         "speeches": (
             ("Rhetoric Rebels", "Naman", "Prime Minister", 73.0),
@@ -1909,6 +1915,36 @@ OFFICIAL_KNOCKOUT_RESULTS_2026 = (
         ),
     },
 )
+
+
+def knockout_fixture_details(debate: Debate, round_obj: Round | None):
+    """Return canonical metadata for an official 2026 knockout fixture."""
+    if not round_obj:
+        return None
+    result = next(
+        (
+            official_result
+            for official_result in OFFICIAL_KNOCKOUT_RESULTS_2026
+            if official_result["round"] == round_obj.number
+            and official_result["stage"] == debate.stage
+        ),
+        None,
+    )
+    if not result:
+        return None
+    fixture_date = result["date"]
+    return {
+        "number": round_obj.number,
+        "date": fixture_date,
+        "day": fixture_date.strftime("%A"),
+        "date_label": fixture_date.strftime("%d %B %Y").lstrip("0"),
+        "short_date_label": fixture_date.strftime("%a, %d %b").replace(", 0", ", "),
+        "time_label": result["time_label"],
+        "time_sort": result["time_sort"],
+        "government_team": result["government"],
+        "opposition_team": result["opposition"],
+    }
+
 
 KNOCKOUT_SPEAKER_ALIASES_2026 = {
     ("Fifth Amendment", "Rahul Boligarla"): ("Rahul Boligarla", "Rahul"),
@@ -2367,6 +2403,7 @@ def official_2026_semifinal_bracket(
             team2_id = debate.team2_id
 
         result_breakdown = debate_result_breakdown(db, debate, None) if debate else {}
+        fixture = knockout_fixture_details(debate, rounds.get(debate.round_id)) if debate else None
         team1_result = result_breakdown.get(team1_id, {})
         team2_result = result_breakdown.get(team2_id, {})
         team1_total = team1_result.get("total_score")
@@ -2380,10 +2417,10 @@ def official_2026_semifinal_bracket(
         bracket.append({
             "number": index,
             "label": f"Semifinal {index}",
-            "date": SEMIFINAL_DATE_2026,
-            "date_label": SEMIFINAL_DATE_LABEL_2026,
-            "day": SEMIFINAL_DAY_2026,
-            "time": SEMIFINAL_TIME_2026,
+            "date": fixture["date"].isoformat() if fixture else SEMIFINAL_DATE_2026,
+            "date_label": fixture["date_label"] if fixture else SEMIFINAL_DATE_LABEL_2026,
+            "day": fixture["day"] if fixture else SEMIFINAL_DAY_2026,
+            "time": fixture["time_label"] if fixture else SEMIFINAL_TIME_2026,
             "debate": debate,
             "team1": teams.get(team1_id),
             "team2": teams.get(team2_id),
@@ -3450,7 +3487,7 @@ def schedule_api(
         fixture = (
             fixture_details(team1.name, team2.name)
             if debate.stage == "pool" and team1 and team2
-            else None
+            else knockout_fixture_details(debate, round_obj)
         )
         team_averages = debate_team_averages(db, debate)
         result_breakdown = debate_result_breakdown(db, debate, fixture)
@@ -3472,26 +3509,10 @@ def schedule_api(
         schedule.append({
             "debate_id": debate.id,
             "debate_number": fixture["number"] if fixture else None,
-            "date": (
-                fixture["date"].isoformat()
-                if fixture
-                else SEMIFINAL_DATE_2026 if semifinal_number else None
-            ),
-            "date_label": (
-                fixture["date_label"]
-                if fixture
-                else SEMIFINAL_DATE_LABEL_2026 if semifinal_number else None
-            ),
-            "day": (
-                fixture["day"]
-                if fixture
-                else SEMIFINAL_DAY_2026 if semifinal_number else None
-            ),
-            "time": (
-                fixture["time_label"]
-                if fixture
-                else SEMIFINAL_TIME_2026 if semifinal_number else None
-            ),
+            "date": fixture["date"].isoformat() if fixture else None,
+            "date_label": fixture["date_label"] if fixture else None,
+            "day": fixture["day"] if fixture else None,
+            "time": fixture["time_label"] if fixture else None,
             "stage": debate.stage,
             "stage_name": (
                 f"Semifinal {semifinal_number}"

@@ -864,7 +864,7 @@ class OfficialTournamentDataTests(unittest.TestCase):
         self.assertEqual({item["date"] for item in semifinal_schedule}, {"2026-08-22"})
         self.assertEqual(
             {item["time"] for item in semifinal_schedule},
-            {"10:00 AM onwards"},
+            {"10:00 AM"},
         )
     def test_completed_result_ui_classes_are_data_driven(self):
         def request_for(path):
@@ -1642,6 +1642,56 @@ class OfficialTournamentDataTests(unittest.TestCase):
             [item["team"].name for item in official_2026_final_placements(self.db)],
             ["Rhetoric Rebels", "Damsel Inflicting Stress", "Fifth Amendment", "Mechanised Yappers"],
         )
+
+        knockout_schedule = {
+            item["round_number"]: item
+            for item in schedule_api(db=self.db)
+            if item["stage"] != "pool"
+        }
+        self.assertEqual(
+            {
+                round_number: (
+                    item["date"], item["day"], item["time"],
+                )
+                for round_number, item in knockout_schedule.items()
+            },
+            {
+                13: ("2026-08-22", "Saturday", "10:00 AM"),
+                14: ("2026-08-22", "Saturday", "10:00 AM"),
+                15: ("2026-08-22", "Saturday", "2:00 PM"),
+                16: ("2026-08-22", "Saturday", "3:30 PM"),
+            },
+        )
+        self.assertEqual(
+            [item["time"] for item in bracket],
+            ["10:00 AM", "10:00 AM"],
+        )
+
+        for team_name in (
+            "Rhetoric Rebels",
+            "Damsel Inflicting Stress",
+            "Fifth Amendment",
+            "Mechanised Yappers",
+        ):
+            team = self.db.query(Team).filter(Team.name == team_name).one()
+            response = team_detail_page(
+                team.id,
+                Request({
+                    "type": "http", "method": "GET", "path": f"/teams/{team.id}",
+                    "raw_path": f"/teams/{team.id}".encode(), "query_string": b"",
+                    "headers": [], "client": ("test", 50000), "server": ("test", 80),
+                    "scheme": "http", "root_path": "",
+                }),
+                db=self.db,
+            )
+            knockout_history = [
+                item for item in response.context["history"]
+                if item["debate"].stage != "pool"
+            ]
+            self.assertTrue(knockout_history)
+            self.assertTrue(all(item["fixture"] for item in knockout_history))
+            self.assertTrue(all(item["scheduled_time"] != "TBA" for item in knockout_history))
+            self.assertNotIn("TBA", response.body.decode())
 
 
 if __name__ == "__main__":

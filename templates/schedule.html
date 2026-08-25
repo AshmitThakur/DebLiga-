@@ -124,7 +124,7 @@
                         <p class="section-label">Cross-pool bracket</p>
                         <h2 id="semifinals-title">Semifinals</h2>
                     </div>
-                    <p><strong>Saturday, 22 August 2026</strong><span>10:00 AM onwards</span></p>
+                    <p><strong>{{ semifinal_bracket[0].day }}, {{ semifinal_bracket[0].date_label }}</strong><span>{{ semifinal_bracket[0].time }}</span></p>
                 </div>
                 <div class="semifinal-bracket" aria-label="Debate League 2026 semifinal bracket">
                     {% for semifinal in semifinal_bracket %}
@@ -195,7 +195,7 @@
                     {% for debate in schedule %}
                         {% if debate.stage in ["third_place", "final"] %}
                             <article class="debate-card knockout-card">
-                                <div class="debate-meta"><strong class="debate-badge">{{ "Grand Finale" if debate.stage == "final" else debate.stage_name }}</strong>{% if debate.room %}<span>Room: {{ debate.room }}</span>{% endif %}<span class="status-badge">Status: {{ debate.status }}</span></div>
+                                <div class="debate-meta"><strong class="debate-badge">{{ "Grand Finale" if debate.stage == "final" else debate.stage_name }}</strong><span class="time-badge">{{ debate.day }}, {{ debate.date_label }} · {{ debate.time }}</span>{% if debate.room %}<span>Room: {{ debate.room }}</span>{% endif %}<span class="status-badge">Status: {{ debate.status }}</span></div>
                                 <div class="matchup">
                                     <a class="team-name-lock matchup-team {{ 'matchup-team-winner' if debate.winner.id == debate.team1.id else 'matchup-team-loser' }}" href="/teams/{{ debate.team1.id }}">
                                         {% if team_emoji(debate.team1.name) %}<span class="team-emoji" aria-hidden="true">{{ team_emoji(debate.team1.name) }}</span>{% endif %}

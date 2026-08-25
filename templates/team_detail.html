@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ team.name }} | LADC Debate League 2026</title>
-    <link rel="stylesheet" href="/static/style.css?v=24">
+    <link rel="stylesheet" href="/static/style.css?v=25">
 </head>
 <body class="team-detail-page">
 
@@ -81,7 +81,7 @@
                     <tbody>
                         {% for item in history %}
                             <tr class="fixture-row result-{{ item.result|lower }}">
-                                <td data-label="Stage">
+                                <td class="fixture-stage-cell" data-label="Stage">
                                     {{ item.stage_name }}
                                 </td>
                                 <td class="fixture-date-cell" data-label="Date">
@@ -109,30 +109,30 @@
                                         <span class="fixture-tba">TBA</span>
                                     {% endif %}
                                 </td>
-                                <td data-label="Side">{{ item.side or "—" }}</td>
-                                <td data-label="Result"><span class="fixture-result result-{{ item.result|lower }}">{{ item.result }}</span></td>
-                                <td data-label="Team Avg">
+                                <td class="fixture-side-cell" data-label="Side"><strong>{{ item.side or "—" }}</strong></td>
+                                <td class="fixture-result-cell" data-label="Result"><span class="fixture-result result-{{ item.result|lower }}">{{ item.result }}</span></td>
+                                <td class="fixture-score-cell fixture-team-average-cell" data-label="Team Avg">
                                     {% if item.team_average_score is not none %}
                                         {{ "%.2f"|format(item.team_average_score) }}
                                     {% else %}
                                         —
                                     {% endif %}
                                 </td>
-                                <td data-label="Opponent Avg">
+                                <td class="fixture-score-cell fixture-opponent-average-cell" data-label="Opponent Avg">
                                     {% if item.opponent_average_score is not none %}
                                         {{ "%.2f"|format(item.opponent_average_score) }}
                                     {% else %}
                                         —
                                     {% endif %}
                                 </td>
-                                <td data-label="Reply">
+                                <td class="fixture-score-cell fixture-reply-cell" data-label="Reply">
                                     {% if item.team_reply_score is not none %}
                                         {{ "%g"|format(item.team_reply_score) }}
                                     {% else %}
                                         —
                                     {% endif %}
                                 </td>
-                                <td data-label="Total">
+                                <td class="fixture-score-cell fixture-total-cell" data-label="Total">
                                     {% if item.team_total_score is not none %}
                                         {{ "%g"|format(item.team_total_score) }}
                                     {% else %}
