@@ -11,7 +11,7 @@
 
     <title>{{ tournament_name }}</title>
 
-    <link rel="stylesheet" href="/static/style.css?v=24">
+    <link rel="stylesheet" href="/static/style.css?v=25">
 </head>
 
 
@@ -106,7 +106,7 @@
             <div class="hero-content">
 
                 <div class="edition-badge">
-                    {{ edition }}
+                    {{ edition }} · Tournament complete
                 </div>
 
 
@@ -123,10 +123,8 @@
 
                 <p class="hero-description">
 
-                    The 6th Edition of the LADC Debate League brings
-                    together speakers from across the college debating
-                    community for a league-style tournament built around
-                    argument, rebuttal and competitive speaking.
+                    The 6th Edition is officially in the books after a season of
+                    argument, rebuttal and competitive speaking from across the college community.
 
                 </p>
 
@@ -141,7 +139,7 @@
                         href="/schedule"
                         class="primary-button"
                     >
-                        View Schedule
+                        View Final Results
                     </a>
 
 
@@ -174,6 +172,58 @@
                 </div>
             </div>
 
+        </section>
+
+        <section class="tournament-conclusion" aria-labelledby="conclusion-title">
+            <header class="conclusion-heading">
+                <p class="section-label">The final word</p>
+                <h2 id="conclusion-title">🏆 Debate League 2026 has concluded</h2>
+                <p>Congratulations to <strong>{{ team_emoji('Rhetoric Rebels') }} Rhetoric Rebels</strong>, Champions of the 6th Edition of the LADC Debate League.</p>
+            </header>
+
+            <div class="conclusion-grid">
+                <section class="final-podium" aria-labelledby="final-podium-title">
+                    <div class="conclusion-subheading">
+                        <span>Final Tournament Placements</span>
+                        <h3 id="final-podium-title">The 2026 podium</h3>
+                    </div>
+                    <div class="podium-list">
+                        {% for placement in final_placements %}
+                        <article class="podium-card podium-card-{{ loop.index }}">
+                            <span class="podium-medal" aria-hidden="true">{{ placement.medal }}</span>
+                            <div>
+                                <small>{{ placement.place }}</small>
+                                <strong>{% if team_emoji(placement.team) %}<span aria-hidden="true">{{ team_emoji(placement.team) }}</span>{% endif %} {{ placement.team }}</strong>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="individual-awards" aria-labelledby="individual-awards-title">
+                    <div class="conclusion-subheading">
+                        <span>Official Individual Awards</span>
+                        <h3 id="individual-awards-title">Outstanding voices of 2026</h3>
+                    </div>
+                    <div class="award-list">
+                        {% for award in individual_awards %}
+                        <article class="award-card award-card-{{ loop.index }}">
+                            <span class="award-icon" aria-hidden="true">{{ award.icon }}</span>
+                            <div>
+                                <small>{{ award.award }}{% if award.clarification %} <span>({{ award.clarification }})</span>{% endif %}</small>
+                                <strong>{{ award.winner }}</strong>
+                                <p>{% if team_emoji(award.team) %}<span aria-hidden="true">{{ team_emoji(award.team) }}</span>{% endif %} {{ award.team }}</p>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <footer class="conclusion-closing">
+                <p>Debate League 2026 is officially in the books. Congratulations to all the winners, and thank you to every team, speaker and adjudicator who made the 6th Edition memorable.</p>
+                <strong>See you in 2027. 🎙️❤️</strong>
+            </footer>
         </section>
 
         <section class="home-about-section" aria-labelledby="home-about-title">
@@ -247,10 +297,10 @@
             <div class="section-heading">
                 <div>
                     <p class="section-label">Hall of Fame</p>
-                    <h2>Previous Debate League Winners</h2>
+                    <h2>Debate League Champions</h2>
                 </div>
                 <p>
-                    A year-by-year record of each winning team and the team leader who guided them.
+                    The official year-by-year champions, with the next chapter waiting in 2027.
                 </p>
             </div>
 
@@ -262,10 +312,10 @@
                         <span>Team Leader</span>
                     </div>
                     {% for item in hall_of_fame %}
-                    <div class="hall-of-fame-item">
+                    <div class="hall-of-fame-item{% if item.champion %} hall-of-fame-current-champion{% endif %}{% if item.future %} hall-of-fame-future{% endif %}">
                         <span class="hall-of-fame-year">{{ item.year }}</span>
-                        <span class="hall-of-fame-team">{% if item.year == '2026' %}???{% else %}<span class="hall-of-fame-trophy" aria-hidden="true">🏆</span>{{ item.team }}{% endif %}</span>
-                        <span class="hall-of-fame-winner">{% if item.year == '2026' %}???{% else %}{{ item.winner }}{% endif %}</span>
+                        <span class="hall-of-fame-team">{% if not item.future %}<span class="hall-of-fame-trophy" aria-hidden="true">🏆</span>{% endif %}{{ item.team }}</span>
+                        <span class="hall-of-fame-winner">{{ item.winner }}</span>
                     </div>
                     {% endfor %}
                 </div>

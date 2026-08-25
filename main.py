@@ -88,7 +88,22 @@ HALL_OF_FAME = [
     {"year": "2023", "team": "The Raging Raccoons", "winner": "Preeti"},
     {"year": "2024", "team": "Coffee Tea Spikers", "winner": "Adesh"},
     {"year": "2025", "team": "Panel Pls Understand", "winner": "Sukhman"},
-    {"year": "2026", "team": "???", "winner": "???", "current": True},
+    {"year": "2026", "team": "Rhetoric Rebels", "winner": "Priyanshi", "champion": True},
+    {"year": "2027", "team": "???", "winner": "???", "future": True},
+]
+
+FINAL_PLACEMENTS_2026 = [
+    {"place": "Champions", "medal": "🏆", "team": "Rhetoric Rebels"},
+    {"place": "Runners-up", "medal": "🥈", "team": "Damsel Inflicting Stress"},
+    {"place": "Third Place", "medal": "🥉", "team": "Fifth Amendment"},
+]
+
+OFFICIAL_INDIVIDUAL_AWARDS_2026 = [
+    {"award": "Best Speaker", "icon": "🏆", "winner": "Prabhleen", "team": "Damsel Inflicting Stress"},
+    {
+        "award": "Best Rebuttal", "clarification": "Best Whip", "icon": "⚔️",
+        "winner": "Lakshit Chaudhary", "team": "Mechanised Yappers",
+    },
 ]
 
 
@@ -107,9 +122,9 @@ def home(
     hall_of_fame = HALL_OF_FAME
 
     latest_champion = None
-    # Prefer the most recent declared champion (exclude 2026/current edition)
+    # Prefer the most recent declared champion and ignore future placeholders.
     for entry in reversed(hall_of_fame):
-        if entry.get("year") != "2026":
+        if not entry.get("future"):
             latest_champion = entry
             break
 
@@ -132,6 +147,8 @@ def home(
             "hall_of_fame": hall_of_fame,
             "latest_champion": latest_champion,
             "current_team_names": current_team_names,
+            "final_placements": FINAL_PLACEMENTS_2026,
+            "individual_awards": OFFICIAL_INDIVIDUAL_AWARDS_2026,
         },
     )
 

@@ -3305,6 +3305,53 @@ footer a:hover {
 /* Completed Hall of Fame winners */
 .hall-of-fame-team { display: inline-flex; align-items: center; gap: 7px; }
 .hall-of-fame-trophy { display: inline-block; flex: 0 0 auto; font-size: .95em; line-height: 1; filter: drop-shadow(0 2px 3px rgba(220,166,29,.22)); }
+.hall-of-fame-current-champion { border-color:rgba(214,166,46,.6); background:linear-gradient(100deg,rgba(242,194,77,.16),var(--bg-surface-secondary) 72%); box-shadow:inset 4px 0 0 var(--gold); }
+.hall-of-fame-current-champion .hall-of-fame-team { font-weight:900; }
+.hall-of-fame-future { border-style:dashed; opacity:.78; }
+.hall-of-fame-future .hall-of-fame-team,.hall-of-fame-future .hall-of-fame-winner { color:var(--text-muted); font-style:italic; }
+
+/* Completed 2026 tournament conclusion */
+.tournament-conclusion {
+    position:relative; overflow:hidden; margin:34px auto 46px; padding:clamp(24px,4vw,46px);
+    border:1px solid rgba(214,166,46,.46); border-radius:var(--radius-lg);
+    background:linear-gradient(135deg,rgba(242,194,77,.14),var(--bg-surface) 42%,rgba(76,184,232,.1));
+    box-shadow:var(--shadow-md);
+}
+.tournament-conclusion::before { content:""; position:absolute; width:220px; height:220px; top:-140px; right:-80px; border:35px solid rgba(242,194,77,.1); border-radius:50%; pointer-events:none; }
+.conclusion-heading { position:relative; max-width:850px; }
+.conclusion-heading h2 { margin:5px 0 10px; color:var(--text-primary); font-size:clamp(1.65rem,3vw,2.65rem); line-height:1.12; }
+.conclusion-heading > p:last-child { margin:0; color:var(--text-secondary); font-size:clamp(1rem,1.5vw,1.14rem); line-height:1.7; }
+.conclusion-heading strong { color:var(--dark-gold); }
+.conclusion-grid { position:relative; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:22px; margin-top:28px; }
+.final-podium,.individual-awards { min-width:0; padding:22px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--bg-surface); }
+.conclusion-subheading { margin-bottom:15px; }
+.conclusion-subheading span { color:var(--dark-gold); font-size:.7rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+.conclusion-subheading h3 { margin:4px 0 0; color:var(--text-primary); font-size:1.22rem; }
+.podium-list,.award-list { display:grid; gap:10px; }
+.podium-card,.award-card { display:flex; align-items:center; gap:13px; min-width:0; padding:14px; border:1px solid var(--border); border-radius:13px; background:var(--bg-surface-secondary); }
+.podium-card-1 { border-color:rgba(214,166,46,.55); background:linear-gradient(100deg,rgba(242,194,77,.17),var(--bg-surface-secondary)); }
+.podium-medal,.award-icon { flex:0 0 auto; font-size:1.55rem; line-height:1; }
+.podium-card div,.award-card div { min-width:0; }
+.podium-card small,.award-card small { display:block; margin-bottom:4px; color:var(--text-muted); font-size:.7rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+.podium-card strong,.award-card strong { display:block; color:var(--text-primary); font-size:1rem; overflow-wrap:anywhere; }
+.award-card { border-left:4px solid var(--gold); }
+.award-card-2 { border-left-color:var(--blue); }
+.award-card small span { color:var(--text-muted); letter-spacing:0; text-transform:none; }
+.award-card p { margin:4px 0 0; color:var(--text-secondary); font-size:.88rem; overflow-wrap:anywhere; }
+.conclusion-closing { position:relative; display:flex; align-items:center; justify-content:space-between; gap:22px; margin-top:22px; padding-top:20px; border-top:1px solid var(--border); }
+.conclusion-closing p { max-width:820px; margin:0; color:var(--text-secondary); line-height:1.65; }
+.conclusion-closing strong { flex:0 0 auto; color:var(--dark-gold); }
+[data-theme=dark] .conclusion-heading strong,[data-theme=dark] .conclusion-subheading span,[data-theme=dark] .conclusion-closing strong { color:var(--light-gold); }
+@media(max-width:820px) {
+    .conclusion-grid { grid-template-columns:1fr; }
+    .conclusion-closing { align-items:flex-start; flex-direction:column; gap:10px; }
+}
+@media(max-width:430px) {
+    .tournament-conclusion { margin-top:22px; padding:20px 14px; border-radius:18px; }
+    .final-podium,.individual-awards { padding:15px 11px; }
+    .podium-card,.award-card { align-items:flex-start; padding:12px 10px; }
+    .podium-medal,.award-icon { margin-top:2px; font-size:1.35rem; }
+}
 .homepage-feature-grid { display: none; }
 
 /* LADC light-blue accent polish for inner public pages */
