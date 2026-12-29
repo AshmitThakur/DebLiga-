@@ -1,264 +1,60 @@
-# DebLiga 🎙️
+# DebLiga
 
-**A full-stack debate tournament management platform built for the Literary and Debating Club, NIT Jalandhar.**
+**The website that ran a real debate tournament.** DebLiga handled the 2026 Debate League of the Literary and Debating Club at NIT Jalandhar, from the player auction to the final.
 
-🌐 **Live Website:** https://debliga.ladcnitj.workers.dev/
+[**Visit the live site**](https://debliga.ladcnitj.workers.dev/)
 
-DebLiga was built to manage the complete lifecycle of the **LADC Debate League 2026 — 6th Edition**, from auctions and league-stage fixtures to speaker rankings, standings, knockout progression, and final results.
+![The DebLiga home page](docs/home.png)
 
-The platform was deployed and used during the tournament, taking DebLiga from an idea into a real tournament-management system.
+| 8 teams | 40 speakers | 12 group-stage debates | 6th edition |
+|:---:|:---:|:---:|:---:|
 
----
+## Why it exists
 
-## 🏆 LADC Debate League 2026
+A debate league creates a lot of small facts: who bought which speaker, who spoke third, who won on reply speeches, who still has a chance of reaching the semi-finals. DebLiga puts them all on one site that the whole college could check.
 
-DebLiga served as the digital platform for the **6th Edition of the LADC Debate League**.
+## What it does
 
-The platform manages and displays:
+- **Auction:** each team leader gets 50,000 points to buy speakers. The site tracks every price and what's left.
+- **Schedule and results:** rounds, motions, sides, speaker scores and reply speeches.
+- **Standings:** worked out from the results, by wins and then average team score.
+- **Speaker rankings:** each speaker's average across the tournament.
+- **Knockouts:** semi-finals, third place and the final, filled in from the group results.
+- **Hall of fame:** champions of every edition since 2021.
 
-- Tournament teams and pools
-- Debate rounds and motions
-- Government and Opposition matchups
-- Round results
-- Individual speaker scores
-- Team standings
-- Speaker rankings
-- Semifinal and final progression
-- Tournament auction data
-- Historical winners and tournament records
+![Pool standings, calculated from debate results](docs/standings.png)
 
-👉 **Explore the live tournament:**  
-https://debliga.ladcnitj.workers.dev/
+## How it's built
 
----
+**FastAPI**, **SQLAlchemy** and **SQLite**, with pages in **Jinja2**, plain CSS and plain JavaScript.
 
-## ✨ Features
+| File | What's in it |
+|---|---|
+| `main.py` | Pages, the API, and the standings and ranking rules |
+| `models.py`, `schemas.py` | Database tables and input checks |
+| `season_2026.py` | The official 2026 draw and results |
+| `admin_auth.py` | Admin sign-in |
+| `test_db.py`, `test_admin_auth.py` | 29 tests |
 
-### 📊 Tournament Standings
+Anyone can read the tournament data. Changing it needs an admin session, and a test checks every route that writes to make sure of that.
 
-DebLiga automatically calculates and displays team standings based on tournament results and accumulated performance.
-
-Teams can track their progress throughout the league stage before qualification to the knockout rounds.
-
----
-
-### 🎤 Speaker Rankings
-
-Individual speaker performances are recorded for each debate.
-
-The platform calculates:
-
-- Total speaker score
-- Number of debates
-- Average speaker score
-- Overall speaker ranking
-
-This allows participants to follow the individual speaker tab throughout the tournament.
-
----
-
-### ⚔️ Tournament Progression
-
-The Debate League follows a:
-
-**League / Pool Stage → Semifinals → Final**
-
-structure.
-
-Results from the league stage determine the qualifying teams, after which DebLiga handles the progression into the knockout rounds.
-
-The system also records semifinal results, finalists, and tournament placements.
-
----
-
-### 📝 Debate Management
-
-Each debate can contain:
-
-- Round number
-- Motion
-- Competing teams
-- Government and Opposition sides
-- Winner
-- Speaker performances
-- Speaker scores
-- Reply speech scores
-
-This keeps the complete record of every debate within the tournament.
-
----
-
-### 🔨 Debate League Auction
-
-DebLiga also includes the Debate League auction system.
-
-For each team, the platform can track:
-
-- Team leader
-- Purchased speakers
-- Individual purchase values
-- Total amount spent
-- Remaining purse
-- Highest purchases
-
-This allows the auction stage of the Debate League to remain connected with the tournament itself.
-
----
-
-### 🏛️ Tournament History & Hall of Fame
-
-DebLiga preserves the history of previous editions of the Debate League.
-
-The platform includes a **Hall of Fame** containing previous champions and tournament records, helping maintain a permanent archive instead of losing tournament information after every edition.
-
----
-
-## 🛠️ Tech Stack
-
-### Backend
-
-- Python
-- FastAPI
-- SQLAlchemy
-- Pydantic
-
-### Frontend
-
-- Jinja2 Templates
-- HTML
-- CSS
-- JavaScript
-
-### Server / Deployment
-
-- Uvicorn
-- Cloudflare
-
----
-
-## 📁 Project Structure
-
-```text
-DebLiga-
-│
-├── main.py
-├── models.py
-├── schemas.py
-├── database.py
-├── season_2026.py
-├── requirements.txt
-│
-├── templates/
-│
-└── static/
-```
-
----
-
-## 🚀 Run Locally
-
-### 1. Clone the repository
+## Run it yourself
 
 ```bash
 git clone https://github.com/AshmitThakur/DebLiga-.git
 cd DebLiga-
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 3. Activate the environment
-
-#### Windows
-
-```bash
-venv\Scripts\activate
-```
-
-#### macOS / Linux
-
-```bash
-source venv/bin/activate
-```
-
-### 4. Install dependencies
-
-```bash
+python -m venv .venv
+.venv\Scripts\activate          # macOS or Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 5. Start the application
-
-```bash
 uvicorn main:app --reload
 ```
 
-### 6. Open the application
+Open `http://127.0.0.1:8000`. The 2026 season loads by itself.
 
-```text
-http://127.0.0.1:8000
-```
+To use `/admin`, set `ADMIN_PASSKEY` before starting the server. Admin stays locked without it. `.env.example` lists every setting.
 
----
-
-## 💡 Why DebLiga?
-
-Running a debate tournament involves much more than simply scheduling rounds.
-
-Organizers need to manage teams, fixtures, motions, results, speaker scores, standings, and qualification scenarios.
-
-Participants need a reliable place to see their matchups and follow their performance.
-
-Once a tournament ends, much of this information is often scattered across spreadsheets, forms, and messages.
-
-**DebLiga brings the entire tournament into one platform.**
-
-Most importantly, DebLiga was not built only as a demo project.
-
-It was **built for and used during the LADC Debate League 2026 at NIT Jalandhar.**
+Run the tests with `python -m unittest`.
 
 ---
 
-## 🔮 Future Scope
-
-DebLiga can eventually evolve into a broader debating ecosystem with features such as:
-
-- Multi-tournament support
-- Persistent debater profiles
-- Personal tournament histories
-- Adjudicator feedback
-- Detailed motion archives
-- Performance analytics
-- Tournament registration
-- Support for additional debate formats
-- Club-level tournament management
-- Historical performance tracking
-
----
-
-## 👥 Contributors
-
-Built for the **Literary and Debating Club, NIT Jalandhar**.
-
-### Ashmit Thakur
-
-Project development and tournament implementation.
-
----
-
-## 🔗 Links
-
-**Live Website:**  
-https://debliga.ladcnitj.workers.dev/
-
-**GitHub Repository:**  
-https://github.com/AshmitThakur/DebLiga-
-
----
-
-## 📜 License
-
-This project was developed for educational and tournament-management purposes.
+Built by [Ashmit Thakur](https://github.com/AshmitThakur) for the Literary and Debating Club, NIT Jalandhar.
