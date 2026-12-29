@@ -2,11 +2,18 @@ from pathlib import Path
 from datetime import date
 
 from fastapi import Body, Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from admin_auth import (
+    COOKIE_NAME,
+    SESSION_SECONDS,
+    create_session,
+    is_admin,
+    passkey_matches,
+)
 from database import SessionLocal, engine, get_db, migrate_existing_schema
 
 from models import (
@@ -52,6 +59,19 @@ BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(
     title="DebLiga"
 )
+
+
+@app.middleware("http")
+async def protect_api_writes(request: Request, call_next):
+    """Reading is public. Changing tournament data needs an admin session."""
+    if (
+        request.url.path.startswith("/api/")
+        and request.method not in {"GET", "HEAD", "OPTIONS"}
+        and not is_admin(request)
+    ):
+        return JSONResponse({"detail": "Admin login required"}, status_code=401)
+    return await call_next(request)
+
 
 # Create database tables that do not already exist
 Base.metadata.create_all(
@@ -210,7 +230,7 @@ def auctions_page(request: Request, year: int = 2026, db: Session = Depends(get_
 
 
 def require_admin(request: Request):
-    if request.cookies.get("admin_access") != "allowed":
+    if not is_admin(request):
         raise HTTPException(status_code=401, detail="Admin login required")
 
 
@@ -1789,9 +1809,6 @@ def delete_speaker(
 # ADMIN PAGE
 # ==================================================
 
-ADMIN_PASSKEY = "LADC@BestDebLitClub2026"
-
-
 @app.get(
     "/admin",
     response_class=HTMLResponse
@@ -1811,7 +1828,7 @@ def admin_login(
     request: Request,
     passkey: str = Form(...)
 ):
-    if passkey != ADMIN_PASSKEY:
+    if not passkey_matches(passkey):
         return templates.TemplateResponse(
             request=request,
             name="admin_login.html",
@@ -1819,7 +1836,14 @@ def admin_login(
         )
 
     response = RedirectResponse(url="/admin/dashboard", status_code=303)
-    response.set_cookie(key="admin_access", value="allowed", httponly=True)
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=create_session(),
+        max_age=SESSION_SECONDS,
+        httponly=True,
+        samesite="strict",
+        secure=request.url.hostname not in {"localhost", "127.0.0.1"},
+    )
     return response
 
 
@@ -1830,8 +1854,7 @@ def admin_login(
 def admin_dashboard(
     request: Request
 ):
-    access = request.cookies.get("admin_access")
-    if access != "allowed":
+    if not is_admin(request):
         return RedirectResponse(url="/admin", status_code=303)
 
     return templates.TemplateResponse(

@@ -1,5 +1,7 @@
-.venv/ 
-__pycache__/ 
-*.pyc 
-debliga.db 
-main_old.py 
+.venv/
+venv/
+__pycache__/
+*.pyc
+debliga.db
+.env
+main_old.py
